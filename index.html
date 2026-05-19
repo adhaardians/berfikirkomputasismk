@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Informatika - Berpikir Komputasional</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+* { font-family: 'Nunito', sans-serif; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes confetti { 0% { transform: translateY(0) rotate(0deg); opacity:1; } 100% { transform: translateY(400px) rotate(720deg); opacity:0; } }
+.animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+.animate-pulse-slow { animation: pulse 2s ease-in-out infinite; }
+.animate-slideIn { animation: slideIn 0.4s ease-out forwards; }
+.screen { display: none; height: 100%; overflow-y: auto; }
+.screen.active { display: flex; flex-direction: column; }
+.btn-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37,99,235,0.3); }
+.btn-hover { transition: all 0.2s ease; }
+.tab-active { background: #2563eb; color: white; }
+.drag-word { cursor: grab; user-select: none; }
+.drag-word:active { cursor: grabbing; }
+.drop-zone { min-height: 36px; border: 2px dashed #93c5fd; border-radius: 8px; transition: all 0.2s; }
+.drop-zone.drag-over { border-color: #2563eb; background: #dbeafe; }
+.drop-zone.correct { border-color: #16a34a; background: #dcfce7; }
+.drop-zone.wrong { border-color: #dc2626; background: #fee2e2; }
+.confetti-piece { position: fixed; width: 10px; height: 10px; top: -10px; animation: confetti 3s ease-out forwards; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white"><!-- HOME BUTTON --> <button id="homeBtn" onclick="showScreen('menu')" class="fixed top-4 left-4 z-50 bg-blue-600 p-2 rounded-full btn-hover hidden"> <i data-lucide="home" style="width:20px;height:20px;"></i> </button> <!-- SETTINGS BUTTON --> <button id="settingsBtn" onclick="toggleSettings()" class="fixed top-4 right-4 z-50 bg-blue-600 p-2 rounded-full btn-hover hidden"> <i data-lucide="settings" style="width:20px;height:20px;"></i> </button> <!-- SETTINGS PANEL -->
+  <div id="settingsPanel" class="fixed top-16 right-4 z-50 bg-white text-gray-800 rounded-xl p-4 shadow-2xl hidden w-64">
+   <h3 class="font-bold mb-3">Pengaturan Audio</h3>
+   <div class="flex items-center justify-between mb-3"><span class="text-sm">Musik</span> <button onclick="toggleMusic()" id="musicToggle" class="bg-blue-600 text-white px-3 py-1 rounded text-sm btn-hover">ON</button>
+   </div>
+   <div class="flex items-center justify-between mb-3"><span class="text-sm">SFX</span> <button onclick="toggleSfx()" id="sfxToggle" class="bg-blue-600 text-white px-3 py-1 rounded text-sm btn-hover">ON</button>
+   </div>
+   <div><span class="text-sm">Volume</span> <input type="range" min="0" max="100" value="70" oninput="setVolume(this.value)" class="w-full mt-1">
+   </div>
+  </div><!-- SPLASH SCREEN -->
+  <div id="splash" class="screen active items-center justify-center text-center p-6">
+   <div class="animate-fadeInUp">
+    <div class="text-6xl mb-4">
+     🧠
+    </div>
+    <h1 id="splashTitle" class="text-4xl md:text-5xl font-black mb-3 bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 to-blue-300">Berpikir Komputasional</h1>
+    <p class="text-blue-200 text-lg mb-2">Informatika Kelas X</p>
+    <p class="text-blue-300 text-sm mb-8">Koding &amp; Kecerdasan Artifisial</p><button onclick="showScreen('menu')" class="bg-gradient-to-r from-cyan-500 to-blue-600 px-10 py-4 rounded-2xl text-xl font-bold btn-hover animate-pulse-slow">🚀 MULAI</button>
+   </div>
+   <p class="absolute bottom-4 text-blue-400 text-xs">Pengembang: Adha Ardiansyah Caesario © 2026</p>
+  </div><!-- MENU SCREEN -->
+  <div id="menu" class="screen items-center justify-center p-6">
+   <h2 class="text-3xl font-black mb-8">Menu Utama</h2>
+   <div class="grid grid-cols-2 gap-4 max-w-md w-full"><button onclick="showScreen('beranda')" class="bg-gradient-to-br from-cyan-500 to-blue-600 p-6 rounded-2xl btn-hover flex flex-col items-center gap-2"> <i data-lucide="home" style="width:32px;height:32px;"></i><span class="font-bold">BERANDA</span> </button> <button onclick="showScreen('materi')" class="bg-gradient-to-br from-blue-500 to-indigo-600 p-6 rounded-2xl btn-hover flex flex-col items-center gap-2"> <i data-lucide="book-open" style="width:32px;height:32px;"></i><span class="font-bold">MATERI</span> </button> <button onclick="showScreen('simulasi')" class="bg-gradient-to-br from-indigo-500 to-purple-600 p-6 rounded-2xl btn-hover flex flex-col items-center gap-2"> <i data-lucide="flask-conical" style="width:32px;height:32px;"></i><span class="font-bold">SIMULASI</span> </button> <button onclick="showScreen('kuis')" class="bg-gradient-to-br from-purple-500 to-pink-600 p-6 rounded-2xl btn-hover flex flex-col items-center gap-2"> <i data-lucide="gamepad-2" style="width:32px;height:32px;"></i><span class="font-bold">KUIS</span> </button>
+   </div>
+   <p class="mt-8 text-blue-300 text-xs">Pengembang: Adha Ardiansyah Caesario © 2026</p>
+  </div><!-- BERANDA -->
+  <div id="beranda" class="screen items-center p-6">
+   <div class="max-w-2xl w-full mt-12 animate-fadeInUp">
+    <h2 class="text-3xl font-black mb-4 text-center">🏠 Beranda</h2>
+    <div class="bg-white/10 backdrop-blur rounded-2xl p-6 space-y-4">
+     <h3 class="text-xl font-bold text-cyan-300">Selamat Datang!</h3>
+     <p class="text-blue-100">Aplikasi ini dirancang untuk membantu kamu memahami <strong>Berpikir Komputasional</strong> — fondasi dalam dunia informatika dan kecerdasan artifisial.</p>
+     <h4 class="font-bold text-cyan-300 mt-4">Tujuan Pembelajaran:</h4>
+     <ul class="space-y-2 text-blue-100 text-sm">
+      <li>✅ Memahami konsep dasar berpikir komputasional</li>
+      <li>✅ Mengidentifikasi masalah dan memecahkannya (dekomposisi)</li>
+      <li>✅ Mengenali pola antar permasalahan</li>
+      <li>✅ Menentukan informasi penting (abstraksi)</li>
+     </ul>
+     <div class="bg-blue-800/50 rounded-xl p-4 mt-4">
+      <p class="text-sm text-blue-200"><strong>Petunjuk:</strong> Pelajari MATERI → Coba SIMULASI → Mainkan KUIS untuk menguji pemahamanmu!</p>
+     </div>
+    </div>
+   </div>
+  </div><!-- MATERI -->
+  <div id="materi" class="screen items-center p-6">
+   <div class="max-w-2xl w-full mt-12 animate-fadeInUp">
+    <h2 class="text-3xl font-black mb-4 text-center">📚 Materi</h2>
+    <div class="flex gap-2 mb-4 flex-wrap justify-center"><button onclick="showTab(0)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold btn-hover tab-active" data-tab="0">Dekomposisi</button> <button onclick="showTab(1)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold btn-hover bg-white/20" data-tab="1">Pola</button> <button onclick="showTab(2)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold btn-hover bg-white/20" data-tab="2">Abstraksi</button> <button onclick="showTab(3)" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold btn-hover bg-white/20" data-tab="3">Algoritma</button>
+    </div>
+    <div id="tabContent" class="bg-white/10 backdrop-blur rounded-2xl p-6"></div>
+   </div>
+  </div><!-- SIMULASI -->
+  <div id="simulasi" class="screen items-center p-6">
+   <div class="max-w-2xl w-full mt-12 animate-fadeInUp">
+    <h2 class="text-3xl font-black mb-4 text-center">🧪 Simulasi</h2>
+    <div id="simulasiContent"></div>
+   </div>
+  </div><!-- KUIS -->
+  <div id="kuis" class="screen items-center p-6">
+   <div class="max-w-2xl w-full mt-12 animate-fadeInUp">
+    <h2 class="text-3xl font-black mb-4 text-center">🎮 Kuis</h2>
+    <div id="kuisContent"></div>
+   </div>
+  </div><!-- SERTIFIKAT -->
+  <div id="sertifikat" class="screen items-center justify-center p-6">
+   <div class="max-w-lg w-full animate-fadeInUp">
+    <div class="bg-gradient-to-br from-yellow-100 to-yellow-50 text-gray-800 rounded-3xl p-8 text-center shadow-2xl border-4 border-yellow-400">
+     <div class="text-5xl mb-3">
+      🏆
+     </div>
+     <h2 class="text-2xl font-black text-blue-800">SERTIFIKAT PENCAPAIAN</h2>
+     <p class="text-sm text-gray-500 mt-1">Berpikir Komputasional - Informatika Kelas X</p>
+     <div class="my-6 border-t-2 border-b-2 border-yellow-300 py-4">
+      <p class="text-sm text-gray-600">Diberikan kepada:</p>
+      <p id="certName" class="text-2xl font-black text-blue-700 mt-1">Nama Siswa</p>
+     </div>
+     <p class="text-sm text-gray-600">Telah menyelesaikan simulasi dengan skor:</p>
+     <p id="certScore" class="text-3xl font-black text-green-600 mt-1">0/10</p>
+     <p class="text-xs text-gray-400 mt-6">Pengembang: Adha Ardiansyah Caesario © 2026</p>
+    </div><button onclick="showScreen('menu')" class="mt-6 bg-blue-600 px-6 py-3 rounded-xl font-bold btn-hover text-white w-full">Kembali ke Menu</button>
+   </div>
+  </div>
+  <script>
+// ===== STATE =====
+let currentScreen = 'splash';
+let studentName = '';
+let musicOn = true, sfxOn = true, volume = 0.7;
+let audioCtx = null;
+let currentData = [];
+
+// ===== AUDIO =====
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playClick() {
+  if (!sfxOn) return;
+  try {
+    const ctx = getAudioCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 800; o.type = 'sine';
+    g.gain.value = volume * 0.3;
+    o.start(); o.stop(ctx.currentTime + 0.08);
+  } catch(e){}
+}
+function playSuccess() {
+  if (!sfxOn) return;
+  try {
+    const ctx = getAudioCtx();
+    [523, 659, 784].forEach((f, i) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = f; o.type = 'sine'; g.gain.value = volume * 0.2;
+      o.start(ctx.currentTime + i * 0.12); o.stop(ctx.currentTime + i * 0.12 + 0.15);
+    });
+  } catch(e){}
+}
+function toggleMusic() { musicOn = !musicOn; document.getElementById('musicToggle').textContent = musicOn ? 'ON' : 'OFF'; }
+function toggleSfx() { sfxOn = !sfxOn; document.getElementById('sfxToggle').textContent = sfxOn ? 'ON' : 'OFF'; }
+function setVolume(v) { volume = v / 100; }
+function toggleSettings() { document.getElementById('settingsPanel').classList.toggle('hidden'); }
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  playClick();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('homeBtn').classList.toggle('hidden', id === 'splash' || id === 'menu');
+  document.getElementById('settingsBtn').classList.toggle('hidden', id === 'splash');
+  document.getElementById('settingsPanel').classList.add('hidden');
+  currentScreen = id;
+  if (id === 'materi') showTab(0);
+  if (id === 'simulasi') initSimulasi();
+  if (id === 'kuis') initKuis();
+}
+
+// ===== MATERI TABS =====
+const materiData = [
+  { title: 'Dekomposisi', icon: '🧩', content: `<p class="mb-3">Dekomposisi adalah memecah masalah besar menjadi bagian-bagian kecil yang lebih mudah diselesaikan.</p><p class="mb-3"><strong>Contoh:</strong> Membuat nasi goreng → (1) Siapkan bahan, (2) Panaskan minyak, (3) Tumis bumbu, (4) Masukkan nasi, (5) Aduk rata, (6) Sajikan.</p><div class="bg-blue-800/50 p-3 rounded-lg mt-3"><p class="text-sm">💡 <strong>Dalam pemrograman:</strong> Memecah program besar menjadi fungsi-fungsi kecil yang masing-masing punya tugas spesifik.</p></div>` },
+  { title: 'Pengenalan Pola', icon: '🔍', content: `<p class="mb-3">Pengenalan pola adalah menemukan kesamaan atau tren dalam data/masalah untuk mempercepat penyelesaian.</p><p class="mb-3"><strong>Contoh:</strong> Deret: 2, 4, 8, 16, ... → Polanya: dikali 2 → Selanjutnya: 32</p><div class="bg-blue-800/50 p-3 rounded-lg mt-3"><p class="text-sm">💡 <strong>Dalam AI:</strong> Machine learning mengenali pola dari ribuan data untuk membuat prediksi.</p></div>` },
+  { title: 'Abstraksi', icon: '🎯', content: `<p class="mb-3">Abstraksi adalah fokus pada informasi penting dan mengabaikan detail yang tidak relevan.</p><p class="mb-3"><strong>Contoh:</strong> Peta MRT — hanya menampilkan stasiun dan jalur, bukan setiap jalan dan bangunan di kota.</p><div class="bg-blue-800/50 p-3 rounded-lg mt-3"><p class="text-sm">💡 <strong>Dalam coding:</strong> Membuat interface sederhana yang menyembunyikan kompleksitas di baliknya.</p></div>` },
+  { title: 'Algoritma', icon: '📋', content: `<p class="mb-3">Algoritma adalah langkah-langkah terurut dan logis untuk menyelesaikan masalah.</p><p class="mb-3"><strong>Contoh:</strong> Algoritma mencari kata di kamus:<br>1. Buka halaman tengah<br>2. Jika kata ada di kiri, buang setengah kanan<br>3. Ulangi sampai ketemu</p><div class="bg-blue-800/50 p-3 rounded-lg mt-3"><p class="text-sm">💡 <strong>Ini disebut Binary Search</strong> — salah satu algoritma paling efisien!</p></div>` }
+];
+
+function showTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('tab-active', i === idx);
+    if (i !== idx) { b.classList.add('bg-white/20'); b.classList.remove('tab-active'); }
+    else { b.classList.remove('bg-white/20'); }
+  });
+  const m = materiData[idx];
+  document.getElementById('tabContent').innerHTML = `<div class="animate-slideIn"><h3 class="text-xl font-bold text-cyan-300 mb-3">${m.icon} ${m.title}</h3><div class="text-blue-100">${m.content}</div></div>`;
+}
+
+// ===== SIMULASI (10 Soal) =====
+const simulasiSoal = [
+  { type: 'pg', q: 'Apa yang dimaksud dengan dekomposisi?', opts: ['Memecah masalah menjadi bagian kecil', 'Menggabungkan masalah', 'Mengabaikan masalah', 'Membuat masalah baru'], ans: 0 },
+  { type: 'pg', q: 'Deret 3, 6, 12, 24 — berapa selanjutnya?', opts: ['30', '36', '48', '42'], ans: 2 },
+  { type: 'pg', q: 'Abstraksi berarti...', opts: ['Menambah detail', 'Fokus info penting, abaikan yg tidak relevan', 'Menghapus semua info', 'Membuat info baru'], ans: 1 },
+  { type: 'drag', q: 'Lengkapi: "___ adalah langkah-langkah terurut untuk menyelesaikan masalah."', answer: 'Algoritma', options: ['Algoritma', 'Variabel', 'Database'] },
+  { type: 'pg', q: 'Contoh pengenalan pola dalam kehidupan?', opts: ['Menghafal buku', 'Menemukan tren cuaca', 'Menulis esai', 'Bermain game'], ans: 1 },
+  { type: 'mark', q: 'Pilih kata yang termasuk pilar berpikir komputasional:', words: ['Dekomposisi', 'Fotosintesis', 'Abstraksi', 'Gravitasi', 'Algoritma', 'Evaporasi'], answers: ['Dekomposisi', 'Abstraksi', 'Algoritma'] },
+  { type: 'pg', q: 'Binary Search adalah contoh dari...', opts: ['Dekomposisi', 'Abstraksi', 'Algoritma', 'Pengenalan Pola'], ans: 2 },
+  { type: 'drag', q: 'Lengkapi: "Memecah masalah besar menjadi bagian kecil disebut ___."', answer: 'Dekomposisi', options: ['Dekomposisi', 'Abstraksi', 'Iterasi'] },
+  { type: 'pg', q: 'Peta MRT adalah contoh konsep...', opts: ['Dekomposisi', 'Algoritma', 'Abstraksi', 'Loop'], ans: 2 },
+  { type: 'mark', q: 'Pilih yang merupakan langkah algoritma membuat teh:', words: ['Panaskan air', 'Cuci mobil', 'Masukkan teh', 'Sapu lantai', 'Tuang air', 'Cat tembok'], answers: ['Panaskan air', 'Masukkan teh', 'Tuang air'] }
+];
+
+let simIdx = 0, simScore = 0, simAnswered = false;
+
+function initSimulasi() {
+  simIdx = 0; simScore = 0;
+  const c = document.getElementById('simulasiContent');
+  c.innerHTML = `<div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-center">
+    <p class="mb-4 text-blue-100">Masukkan namamu untuk memulai simulasi (10 soal):</p>
+    <input type="text" id="nameInput" placeholder="Nama Lengkap" class="w-full px-4 py-3 rounded-xl text-gray-800 text-lg font-semibold outline-none focus:ring-4 focus:ring-cyan-400 mb-4" autocomplete="off" spellcheck="false">
+    <button onclick="startSimulasi()" class="bg-gradient-to-r from-cyan-500 to-blue-600 px-8 py-3 rounded-xl font-bold btn-hover w-full">Mulai Simulasi</button>
+  </div>`;
+}
+
+function startSimulasi() {
+  const input = document.getElementById('nameInput');
+  studentName = input.value.trim();
+  if (!studentName) { input.focus(); input.classList.add('ring-4','ring-red-400'); setTimeout(()=>input.classList.remove('ring-4','ring-red-400'),1000); return; }
+  renderSimSoal();
+}
+
+function renderSimSoal() {
+  simAnswered = false;
+  const s = simulasiSoal[simIdx];
+  const c = document.getElementById('simulasiContent');
+  let html = `<div class="bg-white/10 backdrop-blur rounded-2xl p-6 animate-slideIn">
+    <div class="flex justify-between items-center mb-4"><span class="text-sm text-blue-300">Soal ${simIdx+1}/10</span><span class="text-sm text-cyan-300">Skor: ${simScore}</span></div>
+    <p class="font-bold text-lg mb-4">${s.q}</p>`;
+
+  if (s.type === 'pg') {
+    html += `<div class="space-y-2">${s.opts.map((o,i) => `<button onclick="answerSim('pg',${i})" class="sim-opt w-full text-left px-4 py-3 rounded-xl bg-white/10 btn-hover font-semibold" data-idx="${i}">${o}</button>`).join('')}</div>`;
+  } else if (s.type === 'drag') {
+    html += `<div class="drop-zone p-3 mb-4 text-center text-blue-300" id="dropZone" ondrop="dropSim(event)" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')">Letakkan jawaban di sini</div>
+    <div class="flex gap-2 flex-wrap justify-center">${s.options.map(o => `<span draggable="true" ondragstart="event.dataTransfer.setData('text','${o}')" class="drag-word bg-cyan-600 px-4 py-2 rounded-lg font-bold btn-hover">${o}</span>`).join('')}</div>`;
+  } else if (s.type === 'mark') {
+    html += `<div class="flex gap-2 flex-wrap">${s.words.map(w => `<button onclick="markWord(this,'${w}')" class="mark-word px-4 py-2 rounded-lg bg-white/10 btn-hover font-semibold">${w}</button>`).join('')}</div>
+    <button onclick="checkMark()" class="mt-4 bg-cyan-600 px-6 py-2 rounded-lg font-bold btn-hover">Cek Jawaban</button>`;
+  }
+  html += `</div>`;
+  c.innerHTML = html;
+}
+
+function answerSim(type, idx) {
+  if (simAnswered) return;
+  simAnswered = true;
+  const s = simulasiSoal[simIdx];
+  const btns = document.querySelectorAll('.sim-opt');
+  btns.forEach((b,i) => {
+    if (i === s.ans) b.classList.add('bg-green-600');
+    else if (i === idx && idx !== s.ans) b.classList.add('bg-red-600');
+    b.style.pointerEvents = 'none';
+  });
+  if (idx === s.ans) { simScore++; playSuccess(); }
+  setTimeout(nextSim, 1200);
+}
+
+function dropSim(e) {
+  e.preventDefault();
+  if (simAnswered) return;
+  simAnswered = true;
+  const val = e.dataTransfer.getData('text');
+  const s = simulasiSoal[simIdx];
+  const dz = document.getElementById('dropZone');
+  dz.textContent = val;
+  dz.classList.remove('drag-over');
+  if (val === s.answer) { dz.classList.add('correct'); simScore++; playSuccess(); }
+  else dz.classList.add('wrong');
+  setTimeout(nextSim, 1200);
+}
+
+let markedWords = new Set();
+function markWord(el, w) {
+  if (simAnswered) return;
+  el.classList.toggle('bg-cyan-600');
+  el.classList.toggle('text-white');
+  if (markedWords.has(w)) markedWords.delete(w); else markedWords.add(w);
+}
+function checkMark() {
+  if (simAnswered) return;
+  simAnswered = true;
+  const s = simulasiSoal[simIdx];
+  const correct = s.answers.every(a => markedWords.has(a)) && markedWords.size === s.answers.length;
+  document.querySelectorAll('.mark-word').forEach(b => {
+    const w = b.textContent;
+    if (s.answers.includes(w)) b.classList.add('bg-green-600','text-white');
+    else if (markedWords.has(w)) b.classList.add('bg-red-600','text-white');
+    b.style.pointerEvents = 'none';
+  });
+  if (correct) { simScore++; playSuccess(); }
+  markedWords.clear();
+  setTimeout(nextSim, 1200);
+}
+
+async function nextSim() {
+  simIdx++;
+  if (simIdx < 10) { renderSimSoal(); return; }
+  // Save to data SDK
+  if (currentData.length >= 999) {
+    showCert(); return;
+  }
+  const result = await window.dataSdk.create({ student_name: studentName, quiz_score: simScore, total_questions: 10, completed_at: new Date().toISOString() });
+  showCert();
+}
+
+function showCert() {
+  document.getElementById('certName').textContent = studentName;
+  document.getElementById('certScore').textContent = `${simScore}/10`;
+  showScreen('sertifikat');
+  spawnConfetti();
+}
+
+function spawnConfetti() {
+  const colors = ['#facc15','#38bdf8','#f472b6','#4ade80','#a78bfa'];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random()*100 + '%';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDelay = Math.random()*2 + 's';
+    el.style.borderRadius = Math.random()>0.5 ? '50%' : '0';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ===== KUIS (4 Mini-Games, 3 levels each) =====
+let kuisGame = 0, kuisLevel = 0, kuisLevelScore = 0;
+
+const kuisGames = [
+  { name: '🧩 Tebak Konsep', desc: 'Tebak pilar CT dari deskripsi' },
+  { name: '🔢 Pola Angka', desc: 'Temukan angka selanjutnya' },
+  { name: '🗂️ Sortir Langkah', desc: 'Urutkan langkah algoritma' },
+  { name: '❓ Benar/Salah', desc: 'Tentukan pernyataan benar atau salah' }
+];
+
+const kuisData = {
+  0: [ // Tebak Konsep
+    [{ q:'Memecah masalah besar menjadi kecil', a:'Dekomposisi', opts:['Dekomposisi','Abstraksi','Algoritma'] },{ q:'Menemukan kesamaan dalam data', a:'Pengenalan Pola', opts:['Abstraksi','Pengenalan Pola','Loop'] },{ q:'Langkah terurut menyelesaikan masalah', a:'Algoritma', opts:['Variabel','Dekomposisi','Algoritma'] }],
+    [{ q:'Fokus pada hal penting, abaikan detail', a:'Abstraksi', opts:['Abstraksi','Iterasi','Dekomposisi'] },{ q:'Melihat tren dan keteraturan', a:'Pengenalan Pola', opts:['Debugging','Pengenalan Pola','Enkripsi'] },{ q:'Membagi tugas ke sub-tugas', a:'Dekomposisi', opts:['Dekomposisi','Kompilasi','Enkapsulasi'] }],
+    [{ q:'Peta MRT menunjukkan konsep ini', a:'Abstraksi', opts:['Algoritma','Abstraksi','Sorting'] },{ q:'2,4,8,16 menunjukkan', a:'Pengenalan Pola', opts:['Dekomposisi','Pengenalan Pola','Abstraksi'] },{ q:'Resep masak = ', a:'Algoritma', opts:['Algoritma','Database','Array'] }]
+  ],
+  1: [ // Pola Angka
+    [{ q:'1, 2, 4, 8, ?', a:'16' },{ q:'5, 10, 15, 20, ?', a:'25' },{ q:'1, 1, 2, 3, 5, ?', a:'8' }],
+    [{ q:'3, 9, 27, 81, ?', a:'243' },{ q:'100, 90, 80, 70, ?', a:'60' },{ q:'2, 6, 18, 54, ?', a:'162' }],
+    [{ q:'1, 4, 9, 16, 25, ?', a:'36' },{ q:'0, 1, 1, 2, 3, 5, 8, ?', a:'13' },{ q:'10, 20, 40, 80, ?', a:'160' }]
+  ],
+  2: [ // Sortir Langkah
+    [{ q:'Algoritma membuat kopi:', steps:['Panaskan air','Masukkan kopi','Tuang air','Aduk'] }],
+    [{ q:'Algoritma login aplikasi:', steps:['Buka aplikasi','Ketik username','Ketik password','Klik login'] }],
+    [{ q:'Algoritma binary search:', steps:['Lihat elemen tengah','Bandingkan target','Buang setengah','Ulangi'] }]
+  ],
+  3: [ // Benar/Salah
+    [{ q:'Dekomposisi = menggabungkan masalah', a:false },{ q:'Algoritma harus punya urutan langkah', a:true },{ q:'Abstraksi menambah detail', a:false }],
+    [{ q:'Pola membantu prediksi', a:true },{ q:'Semua masalah bisa diselesaikan tanpa dekomposisi', a:false },{ q:'AI menggunakan pengenalan pola', a:true }],
+    [{ q:'Binary search adalah O(log n)', a:true },{ q:'Abstraksi = hapus semua informasi', a:false },{ q:'Flowchart adalah bentuk algoritma', a:true }]
+  ]
+};
+
+function initKuis() {
+  const c = document.getElementById('kuisContent');
+  c.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${kuisGames.map((g,i) => `<button onclick="startKuisGame(${i})" class="bg-white/10 backdrop-blur p-5 rounded-2xl btn-hover text-left"><div class="text-2xl mb-2">${g.name}</div><p class="text-sm text-blue-200">${g.desc}</p><p class="text-xs text-cyan-300 mt-2">3 Level</p></button>`).join('')}</div>`;
+}
+
+function startKuisGame(g) {
+  playClick(); kuisGame = g; kuisLevel = 0; kuisLevelScore = 0;
+  renderKuisLevel();
+}
+
+function renderKuisLevel() {
+  const c = document.getElementById('kuisContent');
+  const data = kuisData[kuisGame][kuisLevel];
+  let html = `<div class="bg-white/10 backdrop-blur rounded-2xl p-6 animate-slideIn">
+    <div class="flex justify-between mb-4"><span class="text-sm text-blue-300">Level ${kuisLevel+1}/3</span><span class="text-sm text-cyan-300">✓ ${kuisLevelScore}</span></div>`;
+
+  if (kuisGame === 0) { // Tebak Konsep
+    const item = data[Math.min(kuisLevelScore, data.length-1)];
+    html += `<p class="font-bold mb-4">"${item.q}"</p><div class="space-y-2">${item.opts.map(o => `<button onclick="kuisAnswer(this,'${o}','${item.a}')" class="w-full text-left px-4 py-3 rounded-xl bg-white/10 btn-hover font-semibold">${o}</button>`).join('')}</div>`;
+  } else if (kuisGame === 1) { // Pola Angka
+    const item = data[Math.min(kuisLevelScore, data.length-1)];
+    html += `<p class="font-bold mb-4">${item.q}</p><div class="flex gap-2"><input type="text" id="polaInput" class="flex-1 px-4 py-3 rounded-xl text-gray-800 font-bold outline-none focus:ring-4 focus:ring-cyan-400" placeholder="Jawaban..." autocomplete="off"><button onclick="checkPola('${item.a}')" class="bg-cyan-600 px-6 rounded-xl font-bold btn-hover">Cek</button></div><div id="polaFeedback" class="mt-3"></div>`;
+  } else if (kuisGame === 2) { // Sortir
+    const item = data[0];
+    const shuffled = [...item.steps].sort(() => Math.random()-0.5);
+    html += `<p class="font-bold mb-4">${item.q}</p><p class="text-sm text-blue-300 mb-2">Klik urutan yang benar:</p><div id="sortBtns" class="space-y-2">${shuffled.map(s => `<button onclick="sortStep(this,'${s}')" class="w-full text-left px-4 py-3 rounded-xl bg-white/10 btn-hover font-semibold">${s}</button>`).join('')}</div><div id="sortResult" class="mt-3 space-y-1"></div>`;
+    window._sortExpected = item.steps; window._sortCurrent = [];
+  } else { // Benar/Salah
+    const item = data[Math.min(kuisLevelScore, data.length-1)];
+    html += `<p class="font-bold mb-4">"${item.q}"</p><div class="flex gap-3"><button onclick="kuisTF(true,${item.a})" class="flex-1 bg-green-600/80 py-3 rounded-xl font-bold btn-hover">✓ Benar</button><button onclick="kuisTF(false,${item.a})" class="flex-1 bg-red-600/80 py-3 rounded-xl font-bold btn-hover">✗ Salah</button></div>`;
+  }
+  html += `</div>`;
+  c.innerHTML = html;
+}
+
+function kuisAnswer(el, chosen, correct) {
+  if (el.dataset.done) return;
+  document.querySelectorAll('#kuisContent button[onclick^="kuisAnswer"]').forEach(b => { b.dataset.done='1'; if(b.textContent===correct) b.classList.add('bg-green-600'); else if(b===el) b.classList.add('bg-red-600'); });
+  if (chosen === correct) { kuisLevelScore++; playSuccess(); }
+  setTimeout(()=>advanceKuis(), 1000);
+}
+
+function checkPola(correct) {
+  const v = document.getElementById('polaInput').value.trim();
+  const fb = document.getElementById('polaFeedback');
+  if (v === correct) { fb.innerHTML='<span class="text-green-400 font-bold">✓ Benar!</span>'; kuisLevelScore++; playSuccess(); }
+  else fb.innerHTML=`<span class="text-red-400 font-bold">✗ Jawaban: ${correct}</span>`;
+  setTimeout(()=>advanceKuis(), 1200);
+}
+
+function sortStep(el, step) {
+  const exp = window._sortExpected;
+  const cur = window._sortCurrent;
+  const nextIdx = cur.length;
+  if (step === exp[nextIdx]) {
+    cur.push(step); el.classList.add('bg-green-600'); el.style.pointerEvents='none'; playSuccess();
+    if (cur.length === exp.length) { kuisLevelScore++; setTimeout(()=>advanceKuis(),800); }
+  } else { el.classList.add('bg-red-600'); setTimeout(()=>el.classList.remove('bg-red-600'),500); }
+}
+
+function kuisTF(chosen, correct) {
+  if (chosen === correct) { kuisLevelScore++; playSuccess(); }
+  setTimeout(()=>advanceKuis(), 800);
+}
+
+function advanceKuis() {
+  const data = kuisData[kuisGame][kuisLevel];
+  const maxQ = kuisGame === 2 ? 1 : data.length;
+  if (kuisLevelScore < maxQ && kuisGame !== 2) { renderKuisLevel(); return; }
+  kuisLevel++;
+  if (kuisLevel < 3) { kuisLevelScore = 0; renderKuisLevel(); }
+  else {
+    document.getElementById('kuisContent').innerHTML = `<div class="bg-white/10 backdrop-blur rounded-2xl p-6 text-center animate-fadeInUp"><div class="text-4xl mb-3">🎉</div><h3 class="text-xl font-bold mb-2">Game Selesai!</h3><p class="text-blue-200 mb-4">Kamu menyelesaikan semua 3 level!</p><button onclick="initKuis()" class="bg-cyan-600 px-6 py-3 rounded-xl font-bold btn-hover">Kembali ke Pilihan Game</button></div>`;
+    spawnConfetti();
+  }
+}
+
+// ===== DATA SDK =====
+const dataHandler = {
+  onDataChanged(data) { currentData = data; }
+};
+
+// ===== ELEMENT SDK =====
+const defaultConfig = {
+  app_title: 'Berpikir Komputasional',
+  background_color: '#1e3a5f',
+  surface_color: '#1e40af',
+  text_color: '#ffffff',
+  primary_action_color: '#06b6d4',
+  secondary_action_color: '#8b5cf6'
+};
+
+function applyConfig(config) {
+  const title = config.app_title || defaultConfig.app_title;
+  document.getElementById('splashTitle').textContent = title;
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => { applyConfig(config); },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); document.body.style.background = v; } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); document.body.style.color = v; } },
+      { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+      { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+    ],
+    borderables: [],
+    fontEditable: undefined,
+    fontSizeable: undefined
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['app_title', config.app_title || defaultConfig.app_title]
+  ])
+});
+
+(async () => {
+  await window.dataSdk.init(dataHandler);
+})();
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9fe0801cf03fdb42',t:'MTc3OTE2NjQzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
